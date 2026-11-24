@@ -759,6 +759,169 @@
       color: var(--green);
     }
 
+    .attachments-section {
+      width: min(100%, 210mm);
+      margin: 28px auto;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      clip-path: inset(50%);
+    }
+
+    .attachment-sheet {
+      box-sizing: border-box;
+      width: 100%;
+      min-height: 297mm;
+      padding: 16mm 17mm;
+      background: #fff;
+      box-shadow: 0 8px 28px rgb(34 55 46 / 12%);
+    }
+
+    .attachment-sheet-title {
+      margin: 0 0 3mm;
+      color: #111;
+      font-size: 12pt;
+      font-weight: 700;
+    }
+
+    .attachment-map-slot {
+      margin-bottom: 7mm;
+    }
+
+    .attachment-map-frame {
+      height: 94mm;
+    }
+
+    .attachment-photo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6mm;
+    }
+
+    .attachment-photo-frame {
+      height: 56mm;
+    }
+
+    .attachment-card {
+      min-width: 0;
+    }
+
+    .attachment-map-slot,
+    .attachment-photo-grid .attachment-card {
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .image-frame {
+      position: relative;
+      display: grid;
+      min-height: 0;
+      aspect-ratio: auto;
+      place-items: center;
+      overflow: hidden;
+      border: 1px solid #333;
+      border-radius: 0;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .image-frame:focus-visible {
+      outline: 3px solid rgb(71 148 119 / 50%);
+      outline-offset: 2px;
+    }
+
+    .attachment-sheet .file-input {
+      display: none;
+    }
+
+    .image-placeholder {
+      z-index: 1;
+      padding: 8px;
+      color: #a0a0a0;
+      font-size: 10px;
+    }
+
+    .attachment-photo-frame .image-placeholder {
+      font-size: 10px;
+    }
+
+    .image-preview {
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      object-fit: contain;
+      background: #fff;
+    }
+
+    .map-location-marker {
+      position: absolute;
+      z-index: 2;
+      top: 38%;
+      left: 44%;
+      display: flex;
+      max-width: 50%;
+      align-items: center;
+      gap: 2mm;
+      color: #e12e37;
+      text-shadow: 0 0 3px #fff, 0 0 3px #fff;
+      cursor: text;
+    }
+
+    .map-location-pin {
+      width: 5mm;
+      height: 7mm;
+      flex: 0 0 auto;
+      fill: #e12e37;
+    }
+
+    .map-location-value {
+      min-width: 10mm;
+      max-width: 100%;
+      font-size: 9pt;
+      font-weight: 700;
+    }
+
+    .map-location-value:focus {
+      outline: 1px dashed #e12e37;
+    }
+
+    .map-location-value:empty::before {
+      content: attr(data-placeholder);
+      opacity: .7;
+    }
+
+    .image-status.attachment-error {
+      position: absolute;
+      z-index: 3;
+      right: 2mm;
+      bottom: 2mm;
+      left: 2mm;
+      display: none;
+      margin: 0;
+      padding: 2mm;
+      background: rgb(255 255 255 / 94%);
+      color: #a51d27;
+      font-size: 9pt;
+    }
+
+    .image-status.attachment-error[data-state="error"] {
+      display: block;
+    }
+
     .work-diagram-section {
       margin-top: 28px;
     }
@@ -1521,6 +1684,46 @@
         background: #fff;
       }
 
+      body.print-target-attachments .topbar,
+      body.print-target-attachments .intro,
+      body.print-target-attachments .notice,
+      body.print-target-attachments .editor,
+      body.print-target-attachments .preview-panel,
+      body.print-target-attachments .project-storage,
+      body.print-target-attachments .work-diagram-section,
+      body.print-target-attachments footer {
+        display: none !important;
+      }
+
+      body.print-target-attachments .attachments-section {
+        display: block !important;
+        width: 210mm;
+        margin: 0;
+        padding: 0;
+      }
+
+      body.print-target-attachments .attachment-sheet {
+        width: 210mm;
+        height: 297mm;
+        min-height: 0;
+        padding: 16mm 17mm;
+        box-shadow: none;
+        break-inside: avoid;
+      }
+
+      body.print-target-attachments .attachment-map-frame {
+        height: 94mm;
+      }
+
+      body.print-target-attachments .attachment-photo-frame {
+        height: 56mm;
+      }
+
+      body.print-target-attachments .image-placeholder,
+      body.print-target-attachments .image-status {
+        display: none !important;
+      }
+
       body.print-work-diagram .topbar,
       body.print-work-diagram .intro,
       body.print-work-diagram .notice,
@@ -1769,93 +1972,78 @@
     </div>
 
     <section class="attachments-section" aria-labelledby="attachments-title">
-      <div class="panel-heading">
-        <h2 id="attachments-title">現場地図・写真台帳</h2>
-        <span class="step">STEP 2 / 5</span>
-      </div>
-      <p class="attachments-intro">住所から地図を別画面で開き、利用条件を確認した画像、またはご自身が利用できる画像を選んでください。このツールは外部サービスから画像を自動取得しません。</p>
-      <div class="attachments-grid">
-        <article class="attachment-card" data-image-slot="map">
-          <h3>現場位置図</h3>
-          <p class="attachment-description">OpenFreeMap（OpenStreetMapの地図データ）を表示し、範囲を切り取って出典表示付きで取り込みます。</p>
-          <div class="map-search-links">
-            <a class="map-link" data-map-link aria-disabled="true" tabindex="-1" target="_blank" rel="noopener noreferrer">Google マップで検索</a>
-            <a class="map-link map-link-secondary" data-osm-search aria-disabled="true" tabindex="-1" target="_blank" rel="noopener noreferrer">OpenStreetMapで場所を探す</a>
-          </div>
-          <div class="map-tools">
-            <p class="map-service-note">「場所又は区間」に入力した住所を検索ボタンを押したときにPhoton（Komoot）へ送信し、取得した緯度・経度を入力欄に反映して地図を表示します。住所検索が見つからない場合は、緯度・経度を手入力できます。地図表示ではOpenFreeMapへ必要な地図タイルを問い合わせます。</p>
-            <div class="map-coordinate-fields">
-              <label>中心の緯度
-                <input type="number" data-map-latitude min="-85" max="85" step="0.000001" placeholder="例：35.681236" inputmode="decimal">
-              </label>
-              <label>中心の経度
-                <input type="number" data-map-longitude min="-180" max="180" step="0.000001" placeholder="例：139.767125" inputmode="decimal">
-              </label>
-              <label>縮尺（拡大率）
-                <input type="number" data-map-zoom min="14" max="19" step="1" value="17" inputmode="numeric">
-              </label>
-            </div>
-            <p class="map-instructions">住所から自動取得できない場合は、OpenStreetMapのURLにある「#map=ズーム/緯度/経度」から中心座標を手入力できます。地図上でもドラッグ・ホイールで位置と拡大率を調整できます。</p>
-            <div class="map-tool-buttons">
-              <button class="attachment-button" type="button" data-geocode-map-address>住所から緯度・経度を取得して地図を表示</button>
-              <button class="attachment-button" type="button" data-load-map>地図を表示</button>
-              <button class="attachment-button" type="button" data-start-map-selection disabled>範囲を選択</button>
-              <button class="attachment-button" type="button" data-capture-map hidden disabled>選んだ範囲を位置図に取り込む</button>
-              <button class="attachment-button" type="button" data-cancel-map-selection hidden>選択をやめる</button>
-            </div>
-            <p class="map-instructions" data-map-status role="status" aria-live="polite">地図の表示にはインターネット接続が必要です。</p>
-            <p class="map-service-note">切り取った地図画像には「OpenFreeMap」「OpenMapTiles」「OpenStreetMap」の出典を付けます。OpenFreeMap公開サービスは稼働保証がないため、利用できない場合は別の画像を選んでください。</p>
-          </div>
-          <div class="map-canvas-frame" data-map-frame hidden>
-            <div class="maplibre-map" data-osm-map></div>
-            <div class="map-selection" data-map-selection hidden></div>
-          </div>
-          <div class="image-frame">
-            <p class="image-placeholder" data-image-empty>地図画像はまだ選択されていません。</p>
+      <h2 class="visually-hidden" id="attachments-title">現場地図・写真台帳</h2>
+      <article class="attachment-sheet" aria-label="現場地図・写真台帳の編集プレビュー">
+        <h3 class="attachment-sheet-title">現地地図</h3>
+        <div class="attachment-card attachment-map-slot" data-image-slot="map">
+          <div class="image-frame attachment-map-frame" data-image-frame role="button" tabindex="0" aria-label="現地地図枠をクリックして画像を選択">
+            <p class="image-placeholder" data-image-empty>クリックして地図画像を配置</p>
             <img class="image-preview" data-image-preview alt="取り込んだ現場位置図" hidden>
+            <div class="map-location-marker">
+              <svg class="map-location-pin" viewBox="0 0 24 32" aria-hidden="true">
+                <path d="M12 0C5.4 0 0 5.3 0 11.8 0 20.1 12 32 12 32s12-11.9 12-20.2C24 5.3 18.6 0 12 0Zm0 16.3a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9Z"></path>
+              </svg>
+              <span class="map-location-value" data-preview="location" data-placeholder="現場住所" contenteditable="true" role="textbox" aria-label="地図上の現場住所"></span>
+            </div>
+            <p class="image-status attachment-error" data-image-status role="status" aria-live="polite"></p>
           </div>
-          <div class="attachment-actions">
-            <input class="file-input" id="map-image-input" data-image-input type="file" accept="image/jpeg,image/png,image/webp,image/gif">
-            <label class="attachment-button" for="map-image-input">地図画像を選択</label>
-            <button class="attachment-button" type="button" data-remove-image hidden>画像を削除</button>
-            <button class="attachment-button" type="button" data-print-image="map">地図画像を印刷</button>
-          </div>
-          <p class="image-status" data-image-status role="status" aria-live="polite">画像はまだ選択されていません。</p>
-        </article>
+          <input class="file-input" id="map-image-input" data-image-input type="file" accept="image/jpeg,image/png,image/webp,image/gif" tabindex="-1">
+        </div>
 
-        <article class="attachment-card" data-image-slot="left">
-          <h3>写真台帳・左方向</h3>
-          <p class="attachment-description">道路の左方向を撮影した全景写真を取り込みます。</p>
-          <div class="image-frame">
-            <p class="image-placeholder" data-image-empty>左方向の写真はまだ選択されていません。</p>
-            <img class="image-preview" data-image-preview alt="左方向の道路全景写真" hidden>
+        <h3 class="attachment-sheet-title">写真台帳</h3>
+        <div class="attachment-photo-grid" role="group" aria-label="写真台帳の画像枠">
+          <div class="attachment-card" data-image-slot="left">
+            <div class="image-frame attachment-photo-frame" data-image-frame role="button" tabindex="0" aria-label="写真枠1をクリックして画像を選択">
+              <p class="image-placeholder" data-image-empty>写真を配置</p>
+              <img class="image-preview" data-image-preview alt="左方向の道路全景写真" hidden>
+              <p class="image-status attachment-error" data-image-status role="status" aria-live="polite"></p>
+            </div>
+            <input class="file-input" id="left-image-input" data-image-input type="file" accept="image/jpeg,image/png,image/webp,image/gif" tabindex="-1">
           </div>
-          <div class="attachment-actions">
-            <input class="file-input" id="left-image-input" data-image-input type="file" accept="image/jpeg,image/png,image/webp,image/gif">
-            <label class="attachment-button" for="left-image-input">左方向の写真を選択</label>
-            <button class="attachment-button" type="button" data-remove-image hidden>画像を削除</button>
-            <button class="attachment-button" type="button" data-print-image="left">左方向写真を印刷</button>
+          <div class="attachment-card" data-image-slot="right">
+            <div class="image-frame attachment-photo-frame" data-image-frame role="button" tabindex="0" aria-label="写真枠2をクリックして画像を選択">
+              <p class="image-placeholder" data-image-empty>写真を配置</p>
+              <img class="image-preview" data-image-preview alt="右方向の道路全景写真" hidden>
+              <p class="image-status attachment-error" data-image-status role="status" aria-live="polite"></p>
+            </div>
+            <input class="file-input" id="right-image-input" data-image-input type="file" accept="image/jpeg,image/png,image/webp,image/gif" tabindex="-1">
           </div>
-          <p class="image-status" data-image-status role="status" aria-live="polite">画像はまだ選択されていません。</p>
-        </article>
+          <div class="attachment-card" data-image-slot="photo-three">
+            <div class="image-frame attachment-photo-frame" data-image-frame role="button" tabindex="0" aria-label="写真枠3をクリックして画像を選択">
+              <p class="image-placeholder" data-image-empty>写真を配置</p>
+              <img class="image-preview" data-image-preview alt="写真台帳の写真3" hidden>
+              <p class="image-status attachment-error" data-image-status role="status" aria-live="polite"></p>
+            </div>
+            <input class="file-input" id="photo-three-image-input" data-image-input type="file" accept="image/jpeg,image/png,image/webp,image/gif" tabindex="-1">
+          </div>
+          <div class="attachment-card" data-image-slot="photo-four">
+            <div class="image-frame attachment-photo-frame" data-image-frame role="button" tabindex="0" aria-label="写真枠4をクリックして画像を選択">
+              <p class="image-placeholder" data-image-empty>写真を配置</p>
+              <img class="image-preview" data-image-preview alt="写真台帳の写真4" hidden>
+              <p class="image-status attachment-error" data-image-status role="status" aria-live="polite"></p>
+            </div>
+            <input class="file-input" id="photo-four-image-input" data-image-input type="file" accept="image/jpeg,image/png,image/webp,image/gif" tabindex="-1">
+          </div>
+        </div>
+      </article>
 
-        <article class="attachment-card" data-image-slot="right">
-          <h3>写真台帳・右方向</h3>
-          <p class="attachment-description">道路の右方向を撮影した全景写真を取り込みます。</p>
-          <div class="image-frame">
-            <p class="image-placeholder" data-image-empty>右方向の写真はまだ選択されていません。</p>
-            <img class="image-preview" data-image-preview alt="右方向の道路全景写真" hidden>
-          </div>
-          <div class="attachment-actions">
-            <input class="file-input" id="right-image-input" data-image-input type="file" accept="image/jpeg,image/png,image/webp,image/gif">
-            <label class="attachment-button" for="right-image-input">右方向の写真を選択</label>
-            <button class="attachment-button" type="button" data-remove-image hidden>画像を削除</button>
-            <button class="attachment-button" type="button" data-print-image="right">右方向写真を印刷</button>
-          </div>
-          <p class="image-status" data-image-status role="status" aria-live="polite">画像はまだ選択されていません。</p>
-        </article>
+      <div hidden aria-hidden="true">
+        <a data-map-link aria-disabled="true" tabindex="-1" target="_blank" rel="noopener noreferrer"></a>
+        <a data-osm-search aria-disabled="true" tabindex="-1" target="_blank" rel="noopener noreferrer"></a>
+        <input type="number" data-map-latitude>
+        <input type="number" data-map-longitude>
+        <input type="number" data-map-zoom value="17">
+        <div data-map-frame hidden>
+          <div data-osm-map></div>
+          <div data-map-selection hidden></div>
+        </div>
+        <p data-map-status role="status" aria-live="polite"></p>
+        <button type="button" data-geocode-map-address></button>
+        <button type="button" data-load-map></button>
+        <button type="button" data-start-map-selection></button>
+        <button type="button" data-capture-map></button>
+        <button type="button" data-cancel-map-selection></button>
       </div>
-      <p class="attachments-intro">画像は1枚あたり10MB・2,000万画素までです。保存ボタンを押した画像は現場データと一緒にこのブラウザー内へ保存されます。重要データは別途保管してください。</p>
     </section>
 
     <section class="work-diagram-section attachments-section" aria-labelledby="work-diagram-title">
@@ -1993,11 +2181,11 @@
       const maxImageBytes = 10 * 1024 * 1024;
       const maxImagePixels = 20_000_000;
       const imageSlots = [...document.querySelectorAll("[data-image-slot]")].map((card) => ({
+        frame: card.querySelector("[data-image-frame]"),
         input: card.querySelector("[data-image-input]"),
         image: card.querySelector("[data-image-preview]"),
         empty: card.querySelector("[data-image-empty]"),
         status: card.querySelector("[data-image-status]"),
-        removeButton: card.querySelector("[data-remove-image]"),
         objectUrl: null,
         fileName: null,
         requestId: 0
@@ -2451,7 +2639,6 @@
         slot.image.removeAttribute("src");
         slot.image.hidden = true;
         slot.empty.hidden = false;
-        slot.removeButton.hidden = true;
       }
 
       function displayImageFile(slot, file, description) {
@@ -2491,7 +2678,6 @@
             slot.image.src = nextUrl;
             slot.image.hidden = false;
             slot.empty.hidden = true;
-            slot.removeButton.hidden = false;
             setImageStatus(slot, `${description} を表示しています。`, "success");
             resolve(true);
           };
@@ -2518,9 +2704,26 @@
           }
         });
 
-        slot.removeButton.addEventListener("click", () => {
-          removeImage(slot);
-          setImageStatus(slot, "画像を削除しました。");
+        slot.frame.addEventListener("click", (event) => {
+          if (event.target.closest("[contenteditable='true']")) {
+            return;
+          }
+          slot.input.click();
+        });
+
+        slot.frame.addEventListener("keydown", (event) => {
+          if (event.target.closest("[contenteditable='true']")) {
+            return;
+          }
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            slot.input.click();
+          } else if (event.key === "Delete" && !slot.image.hidden) {
+            event.preventDefault();
+            event.stopPropagation();
+            removeImage(slot);
+            setImageStatus(slot, "画像を削除しました。");
+          }
         });
       }
 
@@ -3840,6 +4043,9 @@
         finishDiagramDrawing();
       });
       window.addEventListener("keydown", (event) => {
+        if (event.target instanceof Element && event.target.closest("[data-image-frame]")) {
+          return;
+        }
         if (event.key !== "Delete") {
           return;
         }
@@ -3996,8 +4202,18 @@
       });
       window.addEventListener("afterprint", () => {
         document.body.classList.remove("print-work-diagram");
-        document.body.classList.remove("print-target-map", "print-target-left", "print-target-right");
+        document.body.classList.remove("print-target-map", "print-target-left", "print-target-right", "print-target-attachments");
         drawWorkDiagram();
+      });
+      window.addEventListener("keydown", (event) => {
+        const target = event.target;
+        if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "p"
+          || !(target instanceof Element) || !target.closest(".attachment-sheet")) {
+          return;
+        }
+        event.preventDefault();
+        document.body.classList.add("print-target-attachments");
+        window.print();
       });
       diagramControls.canvas.width = 1200;
       diagramControls.canvas.height = 800;
