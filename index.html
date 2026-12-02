@@ -878,7 +878,17 @@
       gap: 2mm;
       color: #e12e37;
       text-shadow: 0 0 3px #fff, 0 0 3px #fff;
-      cursor: text;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .map-location-marker:focus-visible {
+      outline: 1px dashed #e12e37;
+      outline-offset: 2px;
+    }
+
+    .map-location-marker[data-dragging="true"] {
+      cursor: grabbing;
     }
 
     .map-location-pin {
@@ -893,6 +903,7 @@
       max-width: 100%;
       font-size: 9pt;
       font-weight: 700;
+      cursor: text;
     }
 
     .map-location-value:focus {
@@ -1979,7 +1990,7 @@
           <div class="image-frame attachment-map-frame" data-image-frame role="button" tabindex="0" aria-label="現地地図枠をクリックして画面から画像を取り込む">
             <p class="image-placeholder" data-image-empty>クリックして画面共有から地図画像を取り込み</p>
             <img class="image-preview" data-image-preview alt="取り込んだ現場位置図" hidden>
-            <div class="map-location-marker">
+            <div class="map-location-marker" data-map-location-marker role="group" tabindex="0" aria-label="現場住所マーク。ドラッグまたは矢印キーで移動できます" title="ドラッグまたは矢印キーで位置を調整">
               <svg class="map-location-pin" viewBox="0 0 24 32" aria-hidden="true">
                 <path d="M12 0C5.4 0 0 5.3 0 11.8 0 20.1 12 32 12 32s12-11.9 12-20.2C24 5.3 18.6 0 12 0Zm0 16.3a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9Z"></path>
               </svg>
@@ -2184,6 +2195,7 @@
         frame: card.querySelector("[data-image-frame]"),
         input: card.querySelector("[data-image-input]"),
         image: card.querySelector("[data-image-preview]"),
+        marker: card.querySelector("[data-map-location-marker]"),
         empty: card.querySelector("[data-image-empty]"),
         status: card.querySelector("[data-image-status]"),
         objectUrl: null,
@@ -2237,6 +2249,9 @@
         captureHelp: document.querySelector("[data-capture-help]")
       };
       const mapSlot = imageSlots.find((slot) => slot.image.alt === "取り込んだ現場位置図");
+      const defaultMapMarkerPosition = { x: 0.44, y: 0.38 };
+      const mapMarkerPosition = { ...defaultMapMarkerPosition };
+      let mapMarkerDrag = null;
       let mapInstance = null;
       let mapLoaded = false;
       let selectingMapArea = false;
@@ -2381,7 +2396,8 @@
             longitude: mapControls.longitude.value,
             zoom: mapControls.zoom.value,
             center: mapInstance && mapLoaded ? mapInstance.getCenter().toArray() : null,
-            currentZoom: mapInstance && mapLoaded ? mapInstance.getZoom() : null
+            currentZoom: mapInstance && mapLoaded ? mapInstance.getZoom() : null,
+            locationMarker: { ...mapMarkerPosition }
           },
           diagram: {
             background: diagramBackground,
@@ -2482,6 +2498,8 @@
         mapControls.latitude.value = record.map.latitude || "";
         mapControls.longitude.value = record.map.longitude || "";
         mapControls.zoom.value = record.map.zoom || "17";
+        const savedMarkerPosition = record.map.locationMarker || defaultMapMarkerPosition;
+        setMapMarkerPosition(savedMarkerPosition.x, savedMarkerPosition.y);
         if (record.map.center && mapInstance && mapLoaded) {
           mapInstance.jumpTo({ center: record.map.center, zoom: record.map.currentZoom || Number(mapControls.zoom.value) });
         }
@@ -2578,6 +2596,7 @@
         mapControls.longitude.value = "";
         mapControls.zoom.value = "17";
         mapControls.frame.hidden = true;
+        setMapMarkerPosition(defaultMapMarkerPosition.x, defaultMapMarkerPosition.y);
         storageControls.name.value = "";
         currentProjectId = null;
         storageControls.projects.value = "";
@@ -2630,6 +2649,17 @@
         } else {
           delete slot.status.dataset.state;
         }
+      }
+
+      function setMapMarkerPosition(x, y) {
+        const frameWidth = mapSlot.frame.clientWidth;
+        const frameHeight = mapSlot.frame.clientHeight;
+        const maxX = frameWidth ? Math.max(0, (frameWidth - mapSlot.marker.offsetWidth) / frameWidth) : 1;
+        const maxY = frameHeight ? Math.max(0, (frameHeight - mapSlot.marker.offsetHeight) / frameHeight) : 1;
+        mapMarkerPosition.x = Math.min(maxX, Math.max(0, Number.isFinite(x) ? x : defaultMapMarkerPosition.x));
+        mapMarkerPosition.y = Math.min(maxY, Math.max(0, Number.isFinite(y) ? y : defaultMapMarkerPosition.y));
+        mapSlot.marker.style.left = `${mapMarkerPosition.x * 100}%`;
+        mapSlot.marker.style.top = `${mapMarkerPosition.y * 100}%`;
       }
 
       function removeImage(slot) {
@@ -2735,6 +2765,73 @@
             removeImage(slot);
             setImageStatus(slot, "画像を削除しました。");
           }
+        });
+      }
+
+      function attachMapLocationMarkerHandlers() {
+        const marker = mapSlot.marker;
+
+        marker.addEventListener("pointerdown", (event) => {
+          if (event.button !== 0 || (event.target instanceof Element && event.target.closest("[contenteditable='true']"))) {
+            return;
+          }
+          const markerRect = marker.getBoundingClientRect();
+          event.preventDefault();
+          event.stopPropagation();
+          mapMarkerDrag = {
+            pointerId: event.pointerId,
+            offsetX: event.clientX - markerRect.left,
+            offsetY: event.clientY - markerRect.top
+          };
+          marker.dataset.dragging = "true";
+          marker.setPointerCapture(event.pointerId);
+        });
+
+        marker.addEventListener("pointermove", (event) => {
+          if (!mapMarkerDrag || mapMarkerDrag.pointerId !== event.pointerId) {
+            return;
+          }
+          const frameRect = mapSlot.frame.getBoundingClientRect();
+          const frameLeft = frameRect.left + mapSlot.frame.clientLeft;
+          const frameTop = frameRect.top + mapSlot.frame.clientTop;
+          event.preventDefault();
+          event.stopPropagation();
+          setMapMarkerPosition(
+            (event.clientX - frameLeft - mapMarkerDrag.offsetX) / mapSlot.frame.clientWidth,
+            (event.clientY - frameTop - mapMarkerDrag.offsetY) / mapSlot.frame.clientHeight
+          );
+        });
+
+        const finishMarkerDrag = (event) => {
+          if (!mapMarkerDrag || mapMarkerDrag.pointerId !== event.pointerId) {
+            return;
+          }
+          mapMarkerDrag = null;
+          delete marker.dataset.dragging;
+          event.stopPropagation();
+        };
+        marker.addEventListener("pointerup", finishMarkerDrag);
+        marker.addEventListener("pointercancel", finishMarkerDrag);
+        marker.addEventListener("click", (event) => event.stopPropagation());
+
+        marker.addEventListener("keydown", (event) => {
+          if (event.target instanceof Element && event.target.closest("[contenteditable='true']")) {
+            return;
+          }
+          const step = event.shiftKey ? 0.05 : 0.01;
+          const offsets = {
+            ArrowLeft: [-step, 0],
+            ArrowRight: [step, 0],
+            ArrowUp: [0, -step],
+            ArrowDown: [0, step]
+          };
+          const offset = offsets[event.key];
+          if (!offset) {
+            return;
+          }
+          event.preventDefault();
+          event.stopPropagation();
+          setMapMarkerPosition(mapMarkerPosition.x + offset[0], mapMarkerPosition.y + offset[1]);
         });
       }
 
@@ -4351,6 +4448,11 @@
         });
       });
 
+      setMapMarkerPosition(defaultMapMarkerPosition.x, defaultMapMarkerPosition.y);
+      attachMapLocationMarkerHandlers();
+      window.addEventListener("resize", () => {
+        setMapMarkerPosition(mapMarkerPosition.x, mapMarkerPosition.y);
+      });
       imageSlots.forEach(attachImageHandlers);
       updateMapLink(locationInput.value);
     })();
