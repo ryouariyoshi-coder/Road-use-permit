@@ -728,21 +728,6 @@
       display: none;
     }
 
-    .file-input {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      clip-path: inset(50%);
-    }
-
-    .file-input:focus-visible + .attachment-button {
-      outline: 3px solid rgb(71 148 119 / 35%);
-      outline-offset: 2px;
-    }
-
     .image-status {
       min-height: 2.8em;
       margin: 8px 0 0;
@@ -839,10 +824,6 @@
     .image-frame:focus-visible {
       outline: 3px solid rgb(71 148 119 / 50%);
       outline-offset: 2px;
-    }
-
-    .attachment-sheet .file-input {
-      display: none;
     }
 
     .image-placeholder {
@@ -1986,7 +1967,7 @@
       <h2 class="visually-hidden" id="attachments-title">現場地図・写真台帳</h2>
       <article class="attachment-sheet" aria-label="現場地図・写真台帳の編集プレビュー">
         <h3 class="attachment-sheet-title">現地地図</h3>
-        <div class="attachment-card attachment-map-slot" data-image-slot="map">
+        <div class="attachment-card attachment-map-slot" data-image-slot="map" data-capture-name="現地地図">
           <div class="image-frame attachment-map-frame" data-image-frame role="button" tabindex="0" aria-label="現地地図枠をクリックして画面から画像を取り込む">
             <p class="image-placeholder" data-image-empty>クリックして画面共有から地図画像を取り込み</p>
             <img class="image-preview" data-image-preview alt="取り込んだ現場位置図" hidden>
@@ -1998,42 +1979,37 @@
             </div>
             <p class="image-status attachment-error" data-image-status role="status" aria-live="polite"></p>
           </div>
-          <input class="file-input" id="map-image-input" data-image-input type="file" accept="image/jpeg,image/png,image/webp,image/gif" tabindex="-1">
         </div>
 
         <h3 class="attachment-sheet-title">写真台帳</h3>
         <div class="attachment-photo-grid" role="group" aria-label="写真台帳の画像枠">
-          <div class="attachment-card" data-image-slot="left">
-            <div class="image-frame attachment-photo-frame" data-image-frame role="button" tabindex="0" aria-label="写真枠1をクリックして画像を選択">
-              <p class="image-placeholder" data-image-empty>写真を配置</p>
+          <div class="attachment-card" data-image-slot="left" data-capture-name="写真枠1">
+            <div class="image-frame attachment-photo-frame" data-image-frame role="button" tabindex="0" aria-label="写真枠1をクリックして画面から画像を取り込む">
+              <p class="image-placeholder" data-image-empty>クリックして画面共有から写真を取り込み</p>
               <img class="image-preview" data-image-preview alt="左方向の道路全景写真" hidden>
               <p class="image-status attachment-error" data-image-status role="status" aria-live="polite"></p>
             </div>
-            <input class="file-input" id="left-image-input" data-image-input type="file" accept="image/jpeg,image/png,image/webp,image/gif" tabindex="-1">
           </div>
-          <div class="attachment-card" data-image-slot="right">
-            <div class="image-frame attachment-photo-frame" data-image-frame role="button" tabindex="0" aria-label="写真枠2をクリックして画像を選択">
-              <p class="image-placeholder" data-image-empty>写真を配置</p>
+          <div class="attachment-card" data-image-slot="right" data-capture-name="写真枠2">
+            <div class="image-frame attachment-photo-frame" data-image-frame role="button" tabindex="0" aria-label="写真枠2をクリックして画面から画像を取り込む">
+              <p class="image-placeholder" data-image-empty>クリックして画面共有から写真を取り込み</p>
               <img class="image-preview" data-image-preview alt="右方向の道路全景写真" hidden>
               <p class="image-status attachment-error" data-image-status role="status" aria-live="polite"></p>
             </div>
-            <input class="file-input" id="right-image-input" data-image-input type="file" accept="image/jpeg,image/png,image/webp,image/gif" tabindex="-1">
           </div>
-          <div class="attachment-card" data-image-slot="photo-three">
-            <div class="image-frame attachment-photo-frame" data-image-frame role="button" tabindex="0" aria-label="写真枠3をクリックして画像を選択">
-              <p class="image-placeholder" data-image-empty>写真を配置</p>
+          <div class="attachment-card" data-image-slot="photo-three" data-capture-name="写真枠3">
+            <div class="image-frame attachment-photo-frame" data-image-frame role="button" tabindex="0" aria-label="写真枠3をクリックして画面から画像を取り込む">
+              <p class="image-placeholder" data-image-empty>クリックして画面共有から写真を取り込み</p>
               <img class="image-preview" data-image-preview alt="写真台帳の写真3" hidden>
               <p class="image-status attachment-error" data-image-status role="status" aria-live="polite"></p>
             </div>
-            <input class="file-input" id="photo-three-image-input" data-image-input type="file" accept="image/jpeg,image/png,image/webp,image/gif" tabindex="-1">
           </div>
-          <div class="attachment-card" data-image-slot="photo-four">
-            <div class="image-frame attachment-photo-frame" data-image-frame role="button" tabindex="0" aria-label="写真枠4をクリックして画像を選択">
-              <p class="image-placeholder" data-image-empty>写真を配置</p>
+          <div class="attachment-card" data-image-slot="photo-four" data-capture-name="写真枠4">
+            <div class="image-frame attachment-photo-frame" data-image-frame role="button" tabindex="0" aria-label="写真枠4をクリックして画面から画像を取り込む">
+              <p class="image-placeholder" data-image-empty>クリックして画面共有から写真を取り込み</p>
               <img class="image-preview" data-image-preview alt="写真台帳の写真4" hidden>
               <p class="image-status attachment-error" data-image-status role="status" aria-live="polite"></p>
             </div>
-            <input class="file-input" id="photo-four-image-input" data-image-input type="file" accept="image/jpeg,image/png,image/webp,image/gif" tabindex="-1">
           </div>
         </div>
       </article>
@@ -2193,9 +2169,9 @@
       const maxImagePixels = 20_000_000;
       const imageSlots = [...document.querySelectorAll("[data-image-slot]")].map((card) => ({
         frame: card.querySelector("[data-image-frame]"),
-        input: card.querySelector("[data-image-input]"),
         image: card.querySelector("[data-image-preview]"),
         marker: card.querySelector("[data-map-location-marker]"),
+        captureName: card.dataset.captureName,
         empty: card.querySelector("[data-image-empty]"),
         status: card.querySelector("[data-image-status]"),
         objectUrl: null,
@@ -2729,23 +2705,11 @@
       }
 
       function attachImageHandlers(slot) {
-        slot.input.addEventListener("change", () => {
-          const file = slot.input.files && slot.input.files[0];
-          slot.input.value = "";
-          if (file) {
-            displayImageFile(slot, file, file.name);
-          }
-        });
-
         slot.frame.addEventListener("click", (event) => {
           if (event.target.closest("[contenteditable='true']")) {
             return;
           }
-          if (slot === mapSlot) {
-            startScreenCapture(slot);
-          } else {
-            slot.input.click();
-          }
+          startScreenCapture(slot);
         });
 
         slot.frame.addEventListener("keydown", (event) => {
@@ -2754,11 +2718,7 @@
           }
           if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
-            if (slot === mapSlot) {
-              startScreenCapture(slot);
-            } else {
-              slot.input.click();
-            }
+            startScreenCapture(slot);
           } else if (event.key === "Delete" && !slot.image.hidden) {
             event.preventDefault();
             event.stopPropagation();
@@ -4017,9 +3977,9 @@
               }
             });
           });
-          const isMapCapture = Boolean(targetSlot);
-          diagramControls.captureTitle.textContent = isMapCapture ? "現地地図の範囲を選択" : "作業体図の背景範囲を選択";
-          diagramControls.captureHelp.textContent = `画面共有で対象のウィンドウまたは画面を選びます。共有された画面上をクリック＆ドラッグして範囲を選ぶと、${isMapCapture ? "現地地図" : "作業体図の背景"}として取り込みます。選んだウィンドウの画面共有をおすすめします。共有画像はこのページ内で処理され、外部へ送信されません。`;
+          const captureName = targetSlot ? targetSlot.captureName : "作業体図の背景";
+          diagramControls.captureTitle.textContent = `${captureName}の範囲を選択`;
+          diagramControls.captureHelp.textContent = `画面共有で対象のウィンドウまたは画面を選びます。共有された画面上をクリック＆ドラッグして範囲を選ぶと、${captureName}として取り込みます。選んだウィンドウの画面共有をおすすめします。共有画像はこのページ内で処理され、外部へ送信されません。`;
           diagramControls.captureStatus.textContent = "共有画面上をクリック＆ドラッグして範囲を選択してください。";
           diagramControls.captureDialog.showModal();
           setScreenCaptureStatus("共有画面上で範囲を選択してください。");
@@ -4061,7 +4021,7 @@
           if (target) {
             const loaded = await displayImageFile(target, file, "選択した画面範囲");
             if (loaded) {
-              setImageStatus(target, "選択した画面範囲を現地地図に取り込みました。", "success");
+              setImageStatus(target, `選択した画面範囲を${target.captureName}に取り込みました。`, "success");
             }
           } else {
             const loaded = await loadDiagramBackground(file);
