@@ -1688,6 +1688,77 @@
       body.print-work-diagram .diagram-canvas-wrap {
         max-height: none;
       }
+
+      body.print-all-documents .preview-panel {
+        break-after: page;
+      }
+
+      body.print-all-documents .attachments-section {
+        display: block !important;
+        width: 210mm;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      body.print-all-documents .attachment-sheet {
+        width: 210mm;
+        height: 297mm;
+        min-height: 0;
+        padding: 16mm 17mm;
+        box-shadow: none;
+        break-inside: avoid;
+      }
+
+      body.print-all-documents .attachment-map-frame {
+        height: 94mm;
+      }
+
+      body.print-all-documents .attachment-photo-frame {
+        height: 56mm;
+      }
+
+      body.print-all-documents .image-placeholder,
+      body.print-all-documents .image-status {
+        display: none !important;
+      }
+
+      body.print-all-documents .work-diagram-section {
+        display: block !important;
+        width: 210mm;
+        margin: 0;
+        padding: 0;
+        break-before: page;
+      }
+
+      body.print-all-documents .diagram-editor-panel {
+        display: none !important;
+      }
+
+      body.print-all-documents .diagram-document {
+        width: 210mm;
+        height: 297mm;
+        aspect-ratio: auto;
+        margin: 0;
+        padding: 35mm 15mm 15mm;
+        border: 0;
+        box-shadow: none;
+      }
+
+      body.print-all-documents .diagram-capture-dialog {
+        display: none !important;
+      }
+
+      body.print-all-documents .diagram-legend-layout {
+        margin-top: 14mm;
+        margin-bottom: 8mm;
+      }
+
+      body.print-all-documents .diagram-canvas-wrap {
+        max-height: none;
+      }
     }
   </style>
 </head>
@@ -4244,7 +4315,7 @@
       });
       window.addEventListener("afterprint", () => {
         document.body.classList.remove("print-work-diagram");
-        document.body.classList.remove("print-target-map", "print-target-left", "print-target-right", "print-target-attachments");
+        document.body.classList.remove("print-target-map", "print-target-left", "print-target-right", "print-target-attachments", "print-all-documents");
         drawWorkDiagram();
       });
       window.addEventListener("keydown", (event) => {
@@ -4270,7 +4341,12 @@
       });
       storageControls.loadButton.addEventListener("click", loadSelectedProject);
       storageControls.deleteButton.addEventListener("click", deleteSelectedProject);
-      document.querySelector("[data-print-application]").addEventListener("click", () => window.print());
+      document.querySelector("[data-print-application]").addEventListener("click", () => {
+        finishDiagramDrawing();
+        document.body.classList.add("print-all-documents");
+        drawWorkDiagram();
+        window.print();
+      });
       document.querySelectorAll("[data-print-image]").forEach((button) => {
         button.addEventListener("click", () => {
           const target = button.dataset.printImage;
