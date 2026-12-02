@@ -322,6 +322,21 @@
       letter-spacing: normal;
     }
 
+    .date-part {
+      min-width: 1.15em;
+      text-align: center;
+      letter-spacing: normal;
+    }
+
+    .date-fields[hidden],
+    .legacy-date-value[hidden] {
+      display: none !important;
+    }
+
+    .fixed-form-text {
+      white-space: pre-wrap;
+    }
+
     .permit-copy {
       position: relative;
       min-height: 28%;
@@ -1727,8 +1742,15 @@
             <p class="form-reference">別記様式第六（第十条関係）</p>
             <div class="application-header">
               <h2 class="paper-title">道路使用許可申請書</h2>
-              <p class="paper-date"><span class="editable" data-preview="applicationDate" data-placeholder="年　　　月　　　日" contenteditable="true" role="textbox" aria-label="申請日"></span></p>
-              <div class="police-line"><span class="editable" data-preview="policeStation" data-placeholder="警察署長" contenteditable="true" role="textbox" aria-label="提出先の警察署名"></span> 殿</div>
+              <p class="paper-date">
+                <span class="date-fields" data-date-fields="applicationDate">
+                  <span class="editable date-part" data-preview="applicationDateYear" data-placeholder="　　" contenteditable="true" role="textbox" aria-label="申請年"></span><span class="fixed-form-text">年</span>
+                  <span class="editable date-part" data-preview="applicationDateMonth" data-placeholder="　" contenteditable="true" role="textbox" aria-label="申請月"></span><span class="fixed-form-text">月</span>
+                  <span class="editable date-part" data-preview="applicationDateDay" data-placeholder="　" contenteditable="true" role="textbox" aria-label="申請日"></span><span class="fixed-form-text">日</span>
+                </span>
+                <span class="editable legacy-date-value" data-preview="applicationDate" data-date-legacy="applicationDate" contenteditable="true" role="textbox" aria-label="申請日" hidden></span>
+              </p>
+              <div class="police-line"><span class="editable" data-preview="policeStation" data-placeholder="例：新宿" contenteditable="true" role="textbox" aria-label="提出先の警察署名（「警察署長」は固定表示）"></span><span class="fixed-form-text">警察署長　殿</span></div>
               <div class="applicant-block">
                 <span class="applicant-title">申請者</span>
                 <div class="applicant-details">
@@ -1757,7 +1779,19 @@
                 </tr>
                 <tr>
                   <th scope="row" colspan="2">期間</th>
-                  <td colspan="3"><span class="editable" data-preview="period" data-placeholder="年　　月　　日　　時 から 　　　年　　月　　日　　時 まで" contenteditable="true" role="textbox" aria-label="道路を使用する期間"></span></td>
+                  <td colspan="3">
+                    <span class="date-fields" data-date-fields="period">
+                      <span class="editable date-part" data-preview="periodStartYear" data-placeholder="　　" contenteditable="true" role="textbox" aria-label="使用開始の年"></span><span class="fixed-form-text">年</span>
+                      <span class="editable date-part" data-preview="periodStartMonth" data-placeholder="　" contenteditable="true" role="textbox" aria-label="使用開始の月"></span><span class="fixed-form-text">月</span>
+                      <span class="editable date-part" data-preview="periodStartDay" data-placeholder="　" contenteditable="true" role="textbox" aria-label="使用開始の日"></span><span class="fixed-form-text">日</span>
+                      <span class="editable date-part" data-preview="periodStartHour" data-placeholder="　" contenteditable="true" role="textbox" aria-label="使用開始の時刻"></span><span class="fixed-form-text">時　から　</span>
+                      <span class="editable date-part" data-preview="periodEndYear" data-placeholder="　　" contenteditable="true" role="textbox" aria-label="使用終了の年"></span><span class="fixed-form-text">年</span>
+                      <span class="editable date-part" data-preview="periodEndMonth" data-placeholder="　" contenteditable="true" role="textbox" aria-label="使用終了の月"></span><span class="fixed-form-text">月</span>
+                      <span class="editable date-part" data-preview="periodEndDay" data-placeholder="　" contenteditable="true" role="textbox" aria-label="使用終了の日"></span><span class="fixed-form-text">日</span>
+                      <span class="editable date-part" data-preview="periodEndHour" data-placeholder="　" contenteditable="true" role="textbox" aria-label="使用終了の時刻"></span><span class="fixed-form-text">時　まで</span>
+                    </span>
+                    <span class="editable legacy-date-value" data-preview="period" data-date-legacy="period" contenteditable="true" role="textbox" aria-label="道路を使用する期間" hidden></span>
+                  </td>
                 </tr>
                 <tr>
                   <th scope="row" colspan="2">方法又は形態</th>
@@ -1990,6 +2024,13 @@
   <script>
     (() => {
       const previews = [...document.querySelectorAll("[data-preview]")];
+      const datePartNames = {
+        applicationDate: ["applicationDateYear", "applicationDateMonth", "applicationDateDay"],
+        period: [
+          "periodStartYear", "periodStartMonth", "periodStartDay", "periodStartHour",
+          "periodEndYear", "periodEndMonth", "periodEndDay", "periodEndHour"
+        ]
+      };
       const mapLink = document.querySelector("[data-map-link]");
       const osmSearchLink = document.querySelector("[data-osm-search]");
       const storageControls = {
@@ -2193,6 +2234,9 @@
         }
 
         const previewValues = Object.fromEntries(previews.map((preview) => [preview.dataset.preview, preview.textContent]));
+        Object.keys(datePartNames).forEach((group) => {
+          previewValues[group] = formatDateValue(group);
+        });
         const now = Date.now();
         const currentLocation = getPreviewValue("location").trim();
         return {
@@ -2249,10 +2293,34 @@
         const savedFormValues = record.formValues || {};
         previews.forEach((preview) => {
           const name = preview.dataset.preview;
-          preview.textContent = Object.hasOwn(savedPreviewValues, name)
+          let value = Object.hasOwn(savedPreviewValues, name)
             ? savedPreviewValues[name]
             : Object.hasOwn(savedFormValues, name) ? savedFormValues[name] : "";
+          if (name === "policeStation") {
+            value = value.replace(/(?:警察署長|警察署|署長)\s*$/, "");
+          }
+          preview.textContent = value;
           preview.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+        Object.keys(datePartNames).forEach((group) => {
+          const partNames = datePartNames[group];
+          const hasDateParts = partNames.some((name) =>
+            Object.hasOwn(savedPreviewValues, name) || Object.hasOwn(savedFormValues, name)
+          );
+          const legacyValue = Object.hasOwn(savedPreviewValues, group)
+            ? savedPreviewValues[group]
+            : Object.hasOwn(savedFormValues, group) ? savedFormValues[group] : "";
+          const parsedParts = hasDateParts ? null : parseDateValue(group, legacyValue);
+          if (parsedParts) {
+            Object.entries(parsedParts).forEach(([name, value]) => {
+              const part = previews.find((preview) => preview.dataset.preview === name);
+              if (part) {
+                part.textContent = value;
+              }
+            });
+          }
+          const showLegacyValue = !hasDateParts && Boolean(legacyValue) && !parsedParts;
+          setDateEntryMode(group, showLegacyValue);
         });
 
         for (const slot of imageSlots) {
@@ -2372,6 +2440,7 @@
         previews.forEach((preview) => {
           preview.textContent = "";
         });
+        Object.keys(datePartNames).forEach((group) => setDateEntryMode(group, false));
         updateMapLink("");
         imageSlots.forEach((slot) => {
           removeImage(slot);
@@ -2409,6 +2478,37 @@
 
       function getPreviewValue(name) {
         return previews.find((preview) => preview.dataset.preview === name)?.textContent || "";
+      }
+
+      function formatDateValue(group) {
+        const values = datePartNames[group].map((name) => getPreviewValue(name).trim());
+        if (values.every((value) => !value)) {
+          return "";
+        }
+        if (group === "applicationDate") {
+          return `${values[0]}年${values[1]}月${values[2]}日`;
+        }
+        return `${values[0]}年${values[1]}月${values[2]}日${values[3]}時 から ${values[4]}年${values[5]}月${values[6]}日${values[7]}時 まで`;
+      }
+
+      function parseDateValue(group, value) {
+        if (!value) {
+          return null;
+        }
+        const pattern = group === "applicationDate"
+          ? /^(.+?)年\s*(.+?)月\s*(.+?)日\s*$/
+          : /^(.+?)年\s*(.+?)月\s*(.+?)日\s*(.+?)時\s*から\s*(.+?)年\s*(.+?)月\s*(.+?)日\s*(.+?)時\s*まで\s*$/;
+        const match = value.match(pattern);
+        if (!match) {
+          return null;
+        }
+        const names = datePartNames[group];
+        return Object.fromEntries(names.map((name, index) => [name, match[index + 1]]));
+      }
+
+      function setDateEntryMode(group, showLegacyValue) {
+        document.querySelector(`[data-date-fields="${group}"]`).hidden = showLegacyValue;
+        document.querySelector(`[data-date-legacy="${group}"]`).hidden = !showLegacyValue;
       }
 
       function updateMapLink(address) {
