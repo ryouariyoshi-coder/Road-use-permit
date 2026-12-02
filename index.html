@@ -126,12 +126,11 @@
 
     .workspace {
       display: grid;
-      grid-template-columns: minmax(320px, .82fr) minmax(480px, 1.18fr);
+      grid-template-columns: minmax(0, 1fr);
       gap: 24px;
       align-items: start;
     }
 
-    .editor,
     .preview-panel {
       min-width: 0;
       border: 1px solid var(--line);
@@ -160,92 +159,8 @@
       font-weight: 600;
     }
 
-    .editor-body {
-      padding: 22px;
-    }
-
-    .form-section + .form-section {
-      margin-top: 26px;
-      padding-top: 22px;
-      border-top: 1px solid #edf1ee;
-    }
-
-    .form-section h3 {
-      margin: 0 0 16px;
-      font-size: 13px;
-    }
-
-    .field {
-      display: block;
-      margin-top: 15px;
-    }
-
-    .field:first-of-type {
-      margin-top: 0;
-    }
-
-    .field-label {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      margin-bottom: 7px;
-      color: #44534e;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .required {
-      color: #a23c30;
-      font-size: 10px;
-    }
-
-    .field input,
-    .field textarea {
-      display: block;
-      width: 100%;
-      min-height: 42px;
-      padding: 10px 12px;
-      border: 1px solid #d5ded9;
-      border-radius: 7px;
-      outline: none;
-      background: #fff;
-      color: var(--ink);
-      font-size: 13px;
-      transition: border-color .15s, box-shadow .15s;
-    }
-
-    .field textarea {
-      min-height: 76px;
-      resize: vertical;
-      line-height: 1.6;
-    }
-
-    .field input:focus,
-    .field textarea:focus {
-      border-color: #479477;
-      box-shadow: 0 0 0 3px rgb(71 148 119 / 13%);
-    }
-
-    .field-help {
-      margin: 6px 0 0;
-      color: var(--muted);
-      font-size: 11px;
-      line-height: 1.6;
-    }
-
-    .privacy-note {
-      margin: 20px 0 0;
-      padding: 12px;
-      border-radius: 8px;
-      background: #f3f6f4;
-      color: var(--muted);
-      font-size: 11px;
-      line-height: 1.7;
-    }
-
     .preview-panel {
-      position: sticky;
-      top: 20px;
+      position: static;
     }
 
     .preview-heading {
@@ -1443,8 +1358,7 @@
         padding: 26px 14px 40px;
       }
 
-      .panel-heading,
-      .editor-body {
+      .panel-heading {
         padding: 17px;
       }
 
@@ -1775,14 +1689,11 @@
     <section class="intro" aria-labelledby="page-title">
       <p class="eyebrow">ROAD USE PERMIT</p>
       <h1 id="page-title">申請書を作成する</h1>
-      <p class="intro-copy">現場の情報を入力すると、右側の申請書プレビューに反映されます。書類上の文字を直接クリックして編集することもできます。</p>
+      <p class="intro-copy">申請書の各項目を直接クリックして入力・編集できます。欄外の入力欄はありません。</p>
     </section>
 
     <section class="project-storage" aria-label="現場データの保存と再開">
       <div class="storage-controls">
-        <label class="storage-field">現場データ名
-          <input type="text" data-project-name placeholder="現場住所など、分かりやすい名前">
-        </label>
         <button class="attachment-button" type="button" data-save-project>現場データを保存</button>
         <button class="attachment-button" type="button" data-new-project>新しい現場</button>
         <label class="storage-field">保存済み現場
@@ -1802,88 +1713,17 @@
     </aside>
 
     <div class="workspace">
-      <section class="editor" aria-labelledby="editor-title">
-        <div class="panel-heading">
-          <h2 id="editor-title">申請情報</h2>
-          <span class="step">STEP 1 / 5</span>
-        </div>
-        <div class="editor-body">
-          <div class="form-section">
-            <h3>申請の基本情報</h3>
-            <label class="field">
-              <span class="field-label">申請日</span>
-              <input type="text" data-input="applicationDate" placeholder="例：令和8年4月1日">
-            </label>
-            <label class="field">
-              <span class="field-label">提出先の警察署名</span>
-              <input type="text" data-input="policeStation" placeholder="例：〇〇警察署長">
-              <p class="field-help">住所からの自動判定は行いません。管轄を確認して入力してください。</p>
-            </label>
-            <label class="field">
-              <span class="field-label">申請者住所</span>
-              <input type="text" data-input="applicantAddress" autocomplete="street-address" placeholder="住所を入力">
-            </label>
-            <label class="field">
-              <span class="field-label">申請者氏名</span>
-              <input type="text" data-input="applicantName" autocomplete="name" placeholder="会社名・氏名">
-            </label>
-          </div>
-
-          <div class="form-section">
-            <h3>道路の使用内容</h3>
-            <label class="field">
-              <span class="field-label">道路使用の目的</span>
-              <textarea data-input="purpose" placeholder="例：給排水管敷設工事"></textarea>
-            </label>
-            <label class="field">
-              <span class="field-label">場所又は区間 <span class="required">必須</span></span>
-              <input type="text" data-input="location" autocomplete="street-address" placeholder="現場住所・道路名など" required>
-            </label>
-            <label class="field">
-              <span class="field-label">道路を使用する期間</span>
-              <input type="text" data-input="period" placeholder="例：令和8年4月1日9時から令和8年4月3日17時まで">
-            </label>
-            <label class="field">
-              <span class="field-label">方法又は形態</span>
-              <textarea data-input="method" placeholder="作業内容、時間帯、交通誘導の方法など"></textarea>
-            </label>
-            <label class="field">
-              <span class="field-label">添付書類</span>
-              <textarea data-input="attachments" placeholder="例：付近見取図、作業体図、現場写真"></textarea>
-            </label>
-          </div>
-
-          <div class="form-section">
-            <h3>現場責任者</h3>
-            <label class="field">
-              <span class="field-label">住所</span>
-              <input type="text" data-input="managerAddress" autocomplete="street-address" placeholder="現場責任者の住所">
-            </label>
-            <label class="field">
-              <span class="field-label">責任者氏名</span>
-              <input type="text" data-input="managerName" autocomplete="name" placeholder="現場責任者の氏名">
-            </label>
-            <label class="field">
-              <span class="field-label">電話番号</span>
-              <input type="tel" data-input="managerPhone" autocomplete="tel" placeholder="例：090-0000-0000">
-            </label>
-          </div>
-
-          <p class="privacy-note">入力内容は「現場データを保存」を押したときに、このブラウザー内へ保存されます。保存前の変更はページを閉じると失われます。</p>
-        </div>
-      </section>
-
       <section class="preview-panel" aria-labelledby="preview-title">
         <div class="panel-heading preview-heading">
           <div>
-            <h2 id="preview-title">申請書プレビュー</h2>
-            <p>書類上の文字をクリックして直接編集できます。</p>
+            <h2 id="preview-title">申請書の直接編集</h2>
+            <p>書類上の文字をクリックして入力・編集できます。</p>
           </div>
           <span class="draft-badge">作成中</span>
         </div>
         <button class="attachment-button print-button" type="button" data-print-application>申請書を印刷</button>
         <div class="paper-wrap">
-          <article class="paper" aria-label="道路使用許可申請書プレビュー">
+          <article class="paper" aria-label="道路使用許可申請書">
             <p class="form-reference">別記様式第六（第十条関係）</p>
             <div class="application-header">
               <h2 class="paper-title">道路使用許可申請書</h2>
@@ -2149,15 +1989,10 @@
 
   <script>
     (() => {
-      const inputs = new Map(
-        [...document.querySelectorAll("[data-input]")].map((element) => [element.dataset.input, element])
-      );
       const previews = [...document.querySelectorAll("[data-preview]")];
-      const locationInput = inputs.get("location");
       const mapLink = document.querySelector("[data-map-link]");
       const osmSearchLink = document.querySelector("[data-osm-search]");
       const storageControls = {
-        name: document.querySelector("[data-project-name]"),
         saveButton: document.querySelector("[data-save-project]"),
         newButton: document.querySelector("[data-new-project]"),
         projects: document.querySelector("[data-saved-projects]"),
@@ -2357,14 +2192,13 @@
           diagramBackground = await response.blob();
         }
 
-        const formValues = Object.fromEntries([...inputs].map(([name, input]) => [name, input.value]));
         const previewValues = Object.fromEntries(previews.map((preview) => [preview.dataset.preview, preview.textContent]));
         const now = Date.now();
+        const currentLocation = getPreviewValue("location").trim();
         return {
           id: currentProjectId || (crypto.randomUUID ? crypto.randomUUID() : `${now}-${Math.random().toString(36).slice(2)}`),
-          name: storageControls.name.value.trim() || locationInput.value.trim() || `現場 ${new Date(now).toLocaleDateString("ja-JP")}`,
+          name: currentLocation || `現場 ${new Date(now).toLocaleDateString("ja-JP")}`,
           updatedAt: now,
-          formValues,
           previewValues,
           images,
           map: {
@@ -2400,7 +2234,6 @@
           const record = await buildProjectRecord();
           await runStorageRequest("readwrite", (store) => store.put(record));
           currentProjectId = record.id;
-          storageControls.name.value = record.name;
           await refreshSavedProjects(currentProjectId);
           setStorageStatus(`「${record.name}」をこのブラウザーに保存しました。`, "success");
         } catch (error) {
@@ -2412,14 +2245,13 @@
       }
 
       async function restoreSavedProject(record) {
-        inputs.forEach((input, name) => {
-          input.value = Object.hasOwn(record.formValues, name) ? record.formValues[name] : "";
-          input.dispatchEvent(new Event("input", { bubbles: true }));
-        });
+        const savedPreviewValues = record.previewValues || {};
+        const savedFormValues = record.formValues || {};
         previews.forEach((preview) => {
-          preview.textContent = Object.hasOwn(record.previewValues, preview.dataset.preview)
-            ? record.previewValues[preview.dataset.preview]
-            : "";
+          const name = preview.dataset.preview;
+          preview.textContent = Object.hasOwn(savedPreviewValues, name)
+            ? savedPreviewValues[name]
+            : Object.hasOwn(savedFormValues, name) ? savedFormValues[name] : "";
           preview.dispatchEvent(new Event("input", { bubbles: true }));
         });
 
@@ -2479,7 +2311,6 @@
         if (record.map.center && mapInstance && mapLoaded) {
           mapInstance.jumpTo({ center: record.map.center, zoom: record.map.currentZoom || Number(mapControls.zoom.value) });
         }
-        storageControls.name.value = record.name;
         currentProjectId = record.id;
       }
 
@@ -2538,16 +2369,10 @@
           return;
         }
         finishDiagramDrawing();
-        inputs.forEach((input, name) => {
-          input.value = "";
-          updatePreviews(name, "");
-          if (name === "location") {
-            updateMapLink("");
-          }
-        });
         previews.forEach((preview) => {
           preview.textContent = "";
         });
+        updateMapLink("");
         imageSlots.forEach((slot) => {
           removeImage(slot);
           setImageStatus(slot, "画像はまだ選択されていません。");
@@ -2573,7 +2398,6 @@
         mapControls.zoom.value = "17";
         mapControls.frame.hidden = true;
         setMapMarkerPosition(defaultMapMarkerPosition.x, defaultMapMarkerPosition.y);
-        storageControls.name.value = "";
         currentProjectId = null;
         storageControls.projects.value = "";
         storageControls.loadButton.disabled = true;
@@ -2583,14 +2407,8 @@
         setStorageStatus("新しい現場です。入力が終わったら保存してください。");
       }
 
-      function updatePreviews(name, value) {
-        previews
-          .filter((element) => element.dataset.preview === name)
-          .forEach((element) => {
-            if (element.textContent !== value) {
-              element.textContent = value;
-            }
-          });
+      function getPreviewValue(name) {
+        return previews.find((preview) => preview.dataset.preview === name)?.textContent || "";
       }
 
       function updateMapLink(address) {
@@ -2929,9 +2747,9 @@
       }
 
       async function geocodeAddressAndShowMap() {
-        const address = locationInput.value.trim();
+        const address = getPreviewValue("location").trim();
         if (!address) {
-          setMapStatus("先に申請情報の「場所又は区間」に現場住所を入力してください。", "error");
+          setMapStatus("先に申請書の「場所又は区間」に現場住所を入力してください。", "error");
           return;
         }
 
@@ -2949,7 +2767,7 @@
           }
 
           const results = await response.json();
-          if (locationInput.value.trim() !== address) {
+          if (getPreviewValue("location").trim() !== address) {
             setMapStatus("検索中に現場住所が変更されました。もう一度検索してください。", "error");
             return;
           }
@@ -4373,23 +4191,10 @@
         setStorageStatus(`ブラウザー内保存を利用できません。${error.message ? `（${error.message}）` : ""}`, "error");
       });
 
-      inputs.forEach((input, name) => {
-        input.addEventListener("input", () => {
-          updatePreviews(name, input.value);
-          if (name === "location") {
-            updateMapLink(input.value);
-          }
-        });
-      });
-
       previews.forEach((preview) => {
         preview.addEventListener("input", () => {
           const name = preview.dataset.preview;
           const value = preview.textContent;
-          const input = inputs.get(name);
-          if (input && input.value !== value) {
-            input.value = value;
-          }
           if (name === "location") {
             updateMapLink(value);
           }
@@ -4414,7 +4219,7 @@
         setMapMarkerPosition(mapMarkerPosition.x, mapMarkerPosition.y);
       });
       imageSlots.forEach(attachImageHandlers);
-      updateMapLink(locationInput.value);
+      updateMapLink(getPreviewValue("location"));
     })();
   </script>
 </body>
