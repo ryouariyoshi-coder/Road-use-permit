@@ -1976,8 +1976,8 @@
       <article class="attachment-sheet" aria-label="現場地図・写真台帳の編集プレビュー">
         <h3 class="attachment-sheet-title">現地地図</h3>
         <div class="attachment-card attachment-map-slot" data-image-slot="map">
-          <div class="image-frame attachment-map-frame" data-image-frame role="button" tabindex="0" aria-label="現地地図枠をクリックして画像を選択">
-            <p class="image-placeholder" data-image-empty>クリックして地図画像を配置</p>
+          <div class="image-frame attachment-map-frame" data-image-frame role="button" tabindex="0" aria-label="現地地図枠をクリックして画面から画像を取り込む">
+            <p class="image-placeholder" data-image-empty>クリックして画面共有から地図画像を取り込み</p>
             <img class="image-preview" data-image-preview alt="取り込んだ現場位置図" hidden>
             <div class="map-location-marker">
               <svg class="map-location-pin" viewBox="0 0 24 32" aria-hidden="true">
@@ -2145,10 +2145,10 @@
       </article>
       <dialog class="diagram-capture-dialog" data-diagram-capture-dialog aria-labelledby="diagram-capture-title">
         <div class="diagram-capture-heading">
-          <h2 id="diagram-capture-title">作業体図の背景範囲を選択</h2>
+          <h2 id="diagram-capture-title" data-capture-title>作業体図の背景範囲を選択</h2>
           <button class="attachment-button" type="button" data-cancel-diagram-capture>キャンセル</button>
         </div>
-        <p class="diagram-capture-help">画面共有で対象のウィンドウまたは画面を選びます。共有された画面上をクリック＆ドラッグして範囲を選ぶと、背景画像として取り込みます。選んだウィンドウの画面共有をおすすめします。共有画像はこのページ内で処理され、外部へ送信されません。</p>
+        <p class="diagram-capture-help" data-capture-help>画面共有で対象のウィンドウまたは画面を選びます。共有された画面上をクリック＆ドラッグして範囲を選ぶと、背景画像として取り込みます。選んだウィンドウの画面共有をおすすめします。共有画像はこのページ内で処理され、外部へ送信されません。</p>
         <div class="diagram-capture-preview" data-diagram-capture-preview>
           <video class="diagram-capture-video" data-diagram-capture-video autoplay muted playsinline></video>
           <div class="diagram-capture-selection" data-diagram-capture-selection hidden></div>
@@ -2232,7 +2232,9 @@
         captureVideo: document.querySelector("[data-diagram-capture-video]"),
         captureSelection: document.querySelector("[data-diagram-capture-selection]"),
         cancelCaptureButton: document.querySelector("[data-cancel-diagram-capture]"),
-        captureStatus: document.querySelector("[data-diagram-capture-status]")
+        captureStatus: document.querySelector("[data-diagram-capture-status]"),
+        captureTitle: document.querySelector("[data-capture-title]"),
+        captureHelp: document.querySelector("[data-capture-help]")
       };
       const mapSlot = imageSlots.find((slot) => slot.image.alt === "取り込んだ現場位置図");
       let mapInstance = null;
@@ -2256,7 +2258,8 @@
       const diagramCaptureState = {
         stream: null,
         selectionStart: null,
-        starting: false
+        starting: false,
+        targetSlot: null
       };
       const storageDatabaseName = "road-use-permit-projects";
       const storageStoreName = "projects";
@@ -2708,7 +2711,11 @@
           if (event.target.closest("[contenteditable='true']")) {
             return;
           }
-          slot.input.click();
+          if (slot === mapSlot) {
+            startScreenCapture(slot);
+          } else {
+            slot.input.click();
+          }
         });
 
         slot.frame.addEventListener("keydown", (event) => {
@@ -2717,7 +2724,11 @@
           }
           if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
-            slot.input.click();
+            if (slot === mapSlot) {
+              startScreenCapture(slot);
+            } else {
+              slot.input.click();
+            }
           } else if (event.key === "Delete" && !slot.image.hidden) {
             event.preventDefault();
             event.stopPropagation();
@@ -3805,7 +3816,7 @@
         diagramControls.captureSelection.hidden = false;
       }
 
-      async function createCapturedBackgroundFile(rect) {
+      async function createCapturedImageFile(rect) {
         const video = diagramControls.captureVideo;
         const videoRect = video.getBoundingClientRect();
         const sourceLeft = Math.max(0, Math.floor((rect.left - videoRect.left) * video.videoWidth / videoRect.width));
@@ -3841,22 +3852,42 @@
         if (!blob || blob.size > maxImageBytes) {
           throw new Error("選択範囲が大きすぎます。範囲を小さくして選び直してください。");
         }
-        return new File([blob], `作業体図画面_${Date.now()}.jpg`, { type: blob.type });
+        return new File([blob], `画面切り抜き_${Date.now()}.jpg`, { type: blob.type });
       }
 
-      async function startDiagramScreenCapture() {
+      function setScreenCaptureStatus(message, state) {
+        if (diagramCaptureState.targetSlot) {
+          setImageStatus(diagramCaptureState.targetSlot, message, state);
+        } else {
+          setDiagramStatus(message, state);
+        }
+      }
+
+      function clearScreenCaptureTarget() {
+        if (diagramCaptureState.targetSlot) {
+          diagramCaptureState.targetSlot.frame.removeAttribute("aria-busy");
+          diagramCaptureState.targetSlot = null;
+        }
+      }
+
+      async function startScreenCapture(targetSlot = null) {
         if (diagramCaptureState.starting || diagramCaptureState.stream) {
           return;
         }
         finishDiagramDrawing();
+        diagramCaptureState.targetSlot = targetSlot;
         if (!navigator.mediaDevices || typeof navigator.mediaDevices.getDisplayMedia !== "function") {
-          setDiagramStatus("このブラウザーでは画面共有を利用できません。背景画像を選択してください。", "error");
+          setScreenCaptureStatus("このブラウザーでは画面共有を利用できません。", "error");
+          clearScreenCaptureTarget();
           return;
         }
 
         diagramCaptureState.starting = true;
         diagramControls.captureButton.disabled = true;
-        setDiagramStatus("共有する画面またはウィンドウを選んでください。");
+        if (targetSlot) {
+          targetSlot.frame.setAttribute("aria-busy", "true");
+        }
+        setScreenCaptureStatus("共有する画面またはウィンドウを選んでください。");
         try {
           const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
           diagramCaptureState.stream = stream;
@@ -3878,27 +3909,42 @@
           stream.getVideoTracks().forEach((track) => {
             track.addEventListener("ended", () => {
               if (diagramCaptureState.stream === stream) {
+                const target = diagramCaptureState.targetSlot;
                 stopDiagramScreenShare();
-                setDiagramStatus("画面共有が終了しました。もう一度取り込む場合は枠をクリックしてください。", "error");
+                if (target) {
+                  setImageStatus(target, "画面共有が終了しました。もう一度枠をクリックしてください。", "error");
+                } else {
+                  setDiagramStatus("画面共有が終了しました。もう一度取り込む場合は枠をクリックしてください。", "error");
+                }
+                clearScreenCaptureTarget();
               }
             });
           });
-          diagramControls.captureStatus.textContent = "共有画面上をクリック＆ドラッグして、背景に取り込む範囲を選択してください。";
+          const isMapCapture = Boolean(targetSlot);
+          diagramControls.captureTitle.textContent = isMapCapture ? "現地地図の範囲を選択" : "作業体図の背景範囲を選択";
+          diagramControls.captureHelp.textContent = `画面共有で対象のウィンドウまたは画面を選びます。共有された画面上をクリック＆ドラッグして範囲を選ぶと、${isMapCapture ? "現地地図" : "作業体図の背景"}として取り込みます。選んだウィンドウの画面共有をおすすめします。共有画像はこのページ内で処理され、外部へ送信されません。`;
+          diagramControls.captureStatus.textContent = "共有画面上をクリック＆ドラッグして範囲を選択してください。";
           diagramControls.captureDialog.showModal();
-          setDiagramStatus("共有画面上で範囲を選択してください。");
+          setScreenCaptureStatus("共有画面上で範囲を選択してください。");
         } catch (error) {
+          const target = diagramCaptureState.targetSlot;
           stopDiagramScreenShare();
           const message = error.name === "AbortError" || error.name === "NotAllowedError"
             ? "画面共有がキャンセルされたか許可されませんでした。もう一度枠をクリックして共有を許可してください。"
             : `画面を共有できませんでした。${error.message || "ブラウザーの設定を確認してください。"}`;
-          setDiagramStatus(message, "error");
+          if (target) {
+            setImageStatus(target, message, "error");
+          } else {
+            setDiagramStatus(message, "error");
+          }
+          clearScreenCaptureTarget();
         } finally {
           diagramCaptureState.starting = false;
           diagramControls.captureButton.disabled = false;
         }
       }
 
-      async function finishDiagramScreenSelection(start, end) {
+      async function finishScreenSelection(start, end) {
         const rect = {
           left: Math.min(start.x, end.x),
           top: Math.min(start.y, end.y),
@@ -3912,12 +3958,21 @@
         }
 
         try {
-          const file = await createCapturedBackgroundFile(rect);
+          const file = await createCapturedImageFile(rect);
+          const target = diagramCaptureState.targetSlot;
           stopDiagramScreenShare();
-          const loaded = await loadDiagramBackground(file);
-          if (loaded) {
-            setDiagramStatus("選択した画面範囲を背景画像に取り込みました。表示倍率で拡大・縮小できます。", "success");
+          if (target) {
+            const loaded = await displayImageFile(target, file, "選択した画面範囲");
+            if (loaded) {
+              setImageStatus(target, "選択した画面範囲を現地地図に取り込みました。", "success");
+            }
+          } else {
+            const loaded = await loadDiagramBackground(file);
+            if (loaded) {
+              setDiagramStatus("選択した画面範囲を背景画像に取り込みました。表示倍率で拡大・縮小できます。", "success");
+            }
           }
+          clearScreenCaptureTarget();
         } catch (error) {
           diagramControls.captureStatus.textContent = error.message || "範囲を画像にできませんでした。もう一度選択してください。";
           diagramControls.captureSelection.hidden = true;
@@ -3987,15 +4042,27 @@
         setDiagramStatus(`${item.label}の幅を${rounded}mmにしました。`, "success");
       }
 
-      diagramControls.captureButton.addEventListener("click", startDiagramScreenCapture);
+      diagramControls.captureButton.addEventListener("click", () => startScreenCapture());
       diagramControls.cancelCaptureButton.addEventListener("click", () => {
+        const target = diagramCaptureState.targetSlot;
         stopDiagramScreenShare();
-        setDiagramStatus("画面の取り込みをキャンセルしました。");
+        if (target) {
+          setImageStatus(target, "画面の取り込みをキャンセルしました。");
+        } else {
+          setDiagramStatus("画面の取り込みをキャンセルしました。");
+        }
+        clearScreenCaptureTarget();
       });
       diagramControls.captureDialog.addEventListener("cancel", (event) => {
         event.preventDefault();
+        const target = diagramCaptureState.targetSlot;
         stopDiagramScreenShare();
-        setDiagramStatus("画面の取り込みをキャンセルしました。");
+        if (target) {
+          setImageStatus(target, "画面の取り込みをキャンセルしました。");
+        } else {
+          setDiagramStatus("画面の取り込みをキャンセルしました。");
+        }
+        clearScreenCaptureTarget();
       });
       diagramControls.capturePreview.addEventListener("pointerdown", (event) => {
         if (!diagramCaptureState.stream || event.button !== 0) {
@@ -4022,7 +4089,7 @@
         const start = diagramCaptureState.selectionStart;
         const end = getCapturePoint(event);
         diagramCaptureState.selectionStart = null;
-        finishDiagramScreenSelection(start, end);
+        finishScreenSelection(start, end);
       });
       diagramControls.capturePreview.addEventListener("pointercancel", () => {
         diagramCaptureState.selectionStart = null;
